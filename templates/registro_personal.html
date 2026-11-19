@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro_personal</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baskervville:ital,wght@0,400..700;1,400..700&family=Inknut+Antiqua:wght@300;400;500;600;700;800;900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style2.css') }}">
+</head>
+
+<body>
+    <section>
+        <form action="/registro_personal" method="post">
+            <label>nombre</label>
+            <br>
+            <input type="text" name="nombre" required> 
+            <br>
+            <label>Tipo de documento</label>
+            <br>
+            <select name="tipoDocumento" required>
+                <option value="RC">Registro civil</option>
+                <option value="TI">Tarjeta de indentidad</option>
+                <option value="CD">Cedula</option>
+            </select>
+            <br>
+            <label>Numero de documento</label>
+            <br>
+            <input type="number" name="documento" required>
+            <br>
+            <label>Genero</label>
+            <br>
+            <select name="genero">
+                <option value="masculino">Masculino</option>
+                <option value="femenino">Femenino</option>
+            </select>
+            <br>
+            <label>Fecha de nacimiento</label>
+            <br>
+            <input type="date" name="fechaNacimiento">
+            <br>
+            <label>Edad</label>
+            <br>
+            <input type="number" name="edad">
+            <br>
+            <label>Teléfono</label>
+            <br>
+            <input type="number" name="telefono">
+            <br>
+            <label>Dirección</label>
+            <br>
+            <input type="text" name="direccion">
+            <br>
+            <label>Estado civil</label>
+            <br>
+           <select name="estadoCivil">
+                <option value="soltero">Soltero</option>
+                <option value="casado">Casado</option>
+                <option value="viudo">Viudo</option>
+                <option value="divorciado">Divorciado</option>
+            </select>
+            <br>
+            <label>Bautizado</label>
+            <br>
+            <select name="bautizado">
+                <option value="si">Sí</option>
+                <option value="no">No</option>
+            </select>
+            <br>
+            <label>Fecha del bautismo</label>
+            <br>
+            <input type="date" name="fechaBautismo">
+            <br>
+            <button type="submit">Guardar</button>
+        </form>
+    </section>
+   <!--<script>
+    setTimeout(() => {
+    const alertas = document.querySelectorAll(".alert");
+    alertas.forEach(alerta => {
+        alerta.style.display = "none";
+    });
+}, 3000);
+</script>--> 
+
+</body>
+</html>

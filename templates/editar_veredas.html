@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Vereda</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Baskervville:ital,wght@0,400..700;1,400..700&family=Inknut+Antiqua:wght@300;400;500;600;700;800;900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style2.css') }}">
+</head>
+
+<body>
+    <header>
+        <h2>Editar Vereda</h2>
+    </header>
+    <section>
+        <br>
+        <form method="POST">
+            <label for="vereda">Vereda:</label>
+            <select name="veredas_idVeredas">
+                <option value="1">La regla</option>
+                <option value="2">Mico</option>
+                <option value="3">Bejuco</option>
+                <option value="4">La posa</option>
+                <option value="5">El sillero</option>
+                <option value="6">Buena vista</option>
+                <option value="7">Santa cruz</option>
+                <option value="8">Mauricio</option>
+                <option value="9">Los pueblos</option>
+                <option value="10">Cerro de julio o pueblo nuevo</option>
+                <option value="11">Guacharaco</option>
+            </select>
+            <button type="submit">Guardar</button>
+            <a href="{{url_for('personal')}}">Cancelar</a>
+        </form>
+    </section>
+</body>
+
+</html>
