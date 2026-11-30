@@ -731,3 +731,7 @@ def cerrar_sesion():
     flash("Sesión cerrada correctamente", "success")
 
     return redirect(url_for("formulario_login"))
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
