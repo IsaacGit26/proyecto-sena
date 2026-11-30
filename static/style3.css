@@ -1,0 +1,34 @@
+body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f4f6f9;
+        }
+
+        .hero {
+            background: linear-gradient(135deg,#0d47a1,#1976d2);
+            color:white;
+            padding:60px 0;
+        }
+
+        .hero img{
+        max-width:150px;
+        height:auto;
+        }
+
+        
+
+        .logo {
+            border-radius: 50%;
+            object-fit: cover;
+            
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            transition: 0.3s;
+        }
+
+        footer {
+            background: #0d47a1;
+            color: white;
+            padding: 15px;
+        }

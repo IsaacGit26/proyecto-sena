@@ -1,14 +1,29 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 import bcrypt
 import mysql.connector
+import os
 from db.conexion import conectar
+from functools import wraps
+from flask import session, flash, redirect, url_for
+
+
 
 app = Flask(__name__)
-app.secret_key = '1478'
+app.secret_key = os.environ.get("SECRET_KEY", "15478Loba$")
+
+def login_requerido(f):
+    @wraps(f)
+    def funcion_decorada(*args, **kwargs):
+
+        if "id_usuario" not in session:
+            flash("Debe iniciar sesión", "warning")
+            return redirect(url_for("formulario_login"))
+        return f(*args, **kwargs)
+    return funcion_decorada
 
 @app.route("/")
-def inicio():
-    return render_template("registro.html")
+def pantalla_principal():
+    return render_template("pantalla_principal.html")
 
 #Registro de usuarios
 @app.route("/registro", methods=["GET"])
@@ -64,6 +79,9 @@ def formulario_login():
 
 @app.route("/login", methods=["POST"])
 def login():
+    if "id_usuario" in session:
+        return redirect(url_for("panel_principal"))
+    
     correoElectronico = request.form["correoElectronico"]
     password = request.form["password"]
 
@@ -97,10 +115,9 @@ def login():
 
 #insertar datos personal
 @app.route("/registro_personal", methods=["GET"])
+@login_requerido
 def registro_personal():
-    if "id_usuario" not in session:
-        return redirect(url_for("formulario_login"))
-    
+        
     return render_template("registro_personal.html")
 
 #Insertar
@@ -109,15 +126,27 @@ def guardar_registro_personal():
 
     nombre = request.form["nombre"]
     tipoDocumento = request.form["tipoDocumento"]
-    documento = request.form["documento"]
+    documento = int(request.form["documento"]) 
     genero = request.form["genero"]
     fechaNacimiento = request.form["fechaNacimiento"]
-    edad = request.form["edad"]
-    telefono = request.form["telefono"]
+    edad = int(request.form["edad"])
+    telefono = int(request.form["telefono"]) 
     direccion = request.form["direccion"]
     estadoCivil = request.form["estadoCivil"]
     bautizado = request.form["bautizado"]
     fechaBautismo = request.form["fechaBautismo"]
+
+    if documento <=0: 
+        flash("El documento debe ser mayor que cero", "danger")
+        return redirect(url_for("registro_personal"))
+
+    if edad < 0 :
+        flash ("La edad no puede ser negativa", "danger")
+        return redirect(url_for ("registro_personal"))
+
+    if telefono < 0: 
+        flash ("El télefono no puede ser negativo", "danger")
+        return redirect(url_for("registro_personal"))
 
     id_usuario = session["id_usuario"]
 
@@ -174,10 +203,8 @@ def guardar_registro_personal():
 
 #Actualizar datos personal
 @app.route("/editar/<int:id>", methods=["GET", "POST"])
+@login_requerido
 def editar_persona(id):
-
-    if "id_usuario" not in session:
-        return redirect(url_for("formulario_login"))
     
     conexion = conectar()
     cursor = conexion.cursor(dictionary=True)
@@ -185,15 +212,29 @@ def editar_persona(id):
     if request.method == "POST":
         nombre = request.form["nombre"]
         tipoDocumento = request.form["tipoDocumento"]
-        documento = request.form["documento"]
+        documento = int(request.form["documento"]) 
         genero = request.form["genero"]
         fechaNacimiento = request.form["fechaNacimiento"]
-        edad = request.form["edad"]
-        telefono = request.form["telefono"]
+        edad = int(request.form["edad"]) 
+        telefono = int(request.form["telefono"]) 
         direccion = request.form["direccion"]
         estadoCivil = request.form["estadoCivil"]
         bautizado = request.form["bautizado"]
         fechaBautismo = request.form["fechaBautismo"]
+
+        if documento <= 0: 
+                flash("El documento debe ser mayor que cero", "danger")
+                return redirect(url_for("editar_persona", id=id ))
+        
+        if edad < 0:
+                flash ("La edad no puede ser negativa", "danger")
+                return redirect(url_for ("editar_persona", id=id))
+        
+        if telefono < 0: 
+                flash ("El télefono no puede ser negativo", "danger")
+                return redirect(url_for("editar_persona", id=id))
+        
+        id_usuario = session["id_usuario"]
 
         sql = """
             UPDATE personas SET 
@@ -257,16 +298,15 @@ def editar_persona(id):
 #Eliminar datos personal
 
 @app.route("/eliminar_persona/<int:id>")
+@login_requerido
 def eliminar_persona(id):
-
-    if "id_usuario" not in session:
-        return redirect(url_for("formulario_login"))
-
+    
     conexion = conectar()
     cursor = conexion.cursor()
 
     cursor.execute("""
-        DELETE FROM personas
+        UPDATE personas
+        SET eliminado = 1
         WHERE idPersonas = %s
         AND idUsuarios = %s
     """, (id, session["id_usuario"]))
@@ -282,20 +322,63 @@ def eliminar_persona(id):
 
 #pantalla principal
 @app.route("/home")
+@login_requerido
 def panel_principal():
 
-    if "id_usuario" not in session:
-        return redirect(url_for("formulario_login"))
+    
+    conexion = conectar()
+    cursor = conexion.cursor(dictionary=True)
+    
+    id_usuario = session["id_usuario"]
 
-    return render_template("home.html")
+    cursor.execute(
+    "SELECT COUNT(*) AS total FROM personas WHERE idUsuarios = %s AND eliminado = 0",
+    (id_usuario,)
+    )
+    total_personas = cursor.fetchone()["total"]
+
+    cursor.execute(
+    "SELECT COUNT(*) AS total FROM personas WHERE genero='femenino' AND idUsuarios = %s AND eliminado = 0",
+    (id_usuario,)
+    )
+    total_femenino = cursor.fetchone()["total"]
+
+    cursor.execute(
+    "SELECT COUNT(*) AS total FROM personas WHERE genero='masculino' AND idUsuarios = %s AND eliminado = 0",
+    (id_usuario,)
+    )
+    total_masculino = cursor.fetchone()["total"]
+
+    cursor.execute(
+    "SELECT COUNT(*) AS total FROM personas WHERE bautizado='si' AND idUsuarios = %s AND eliminado = 0",
+    (id_usuario,)
+    )
+    total_bautizados = cursor.fetchone()["total"]
+
+    cursor.execute(
+    "SELECT COUNT(*) AS total FROM personas WHERE bautizado='no' AND idUsuarios = %s AND eliminado = 0",
+    (id_usuario,)
+    )
+    total_no_bautizados = cursor.fetchone()["total"]
+        
+    cursor.close()
+    conexion.close()
+
+    return render_template(
+        "home.html",
+        total_personas=total_personas,
+        total_femenino=total_femenino,
+        total_masculino=total_masculino,
+        total_bautizados=total_bautizados,
+        total_no_bautizados=total_no_bautizados,
+    )
+    
 
 #seccion personal
 @app.route("/personal")
+@login_requerido
 def personal():
-    
-    if "id_usuario" not in session:
-        return redirect(url_for("formulario_login"))
-
+        
     buscar = request.args.get("buscar", "")
 
     conexion = conectar()
@@ -304,8 +387,11 @@ def personal():
     if buscar:
         sql = """
             SELECT * FROM personas
-            WHERE idUsuarios = %s AND nombre LIKE %s
+            WHERE idUsuarios = %s AND eliminado = 0 
+            AND (
+            nombre LIKE %s
             OR documento LIKE %s
+            )
         """
         valor = f"%{buscar}%"
         cursor.execute(sql, (session["id_usuario"], valor, valor))   
@@ -314,9 +400,11 @@ def personal():
             """
             SELECT * FROM personas
             WHERE idUsuarios = %s
+            AND eliminado = 0
             """, (session["id_usuario"],)
         )
 
+        
     personas = cursor.fetchall()
 
     cursor.close()
@@ -327,11 +415,10 @@ def personal():
 
 #seccion estado personal
 @app.route("/estado_personal")
+@login_requerido
 def estado_personal():
 
-    if "id_usuario" not in session:
-        return redirect(url_for("formulario_login"))
-
+    
     conexion = conectar()
     cursor = conexion.cursor(dictionary=True)
 
@@ -346,6 +433,7 @@ def estado_personal():
     LEFT JOIN estadoPersona ep
         ON p.idestadoPersona = ep.idestadoPersona
     WHERE p.idUsuarios = %s
+    AND P.eliminado = 0
 """, (session["id_usuario"],))    
 
     personas = cursor.fetchall()
@@ -357,10 +445,9 @@ def estado_personal():
 
 #editar estado personal
 @app.route("/editar_estado/<int:id>", methods= ["GET", "POST"])
+@login_requerido
 def editar_estado(id):
-    if "id_usuario" not in session:
-        return redirect(url_for("formulario_login"))
-
+    
     conexion = conectar()
     cursor = conexion.cursor(dictionary=True)
 
@@ -399,11 +486,10 @@ def editar_estado(id):
 
 #seccion veredas
 @app.route("/veredas")
+@login_requerido
 def veredas():
 
-    if "id_usuario" not in session:
-        return redirect(url_for("formulario_login"))
-
+    
     conexion = conectar()
     cursor = conexion.cursor(dictionary=True)
 
@@ -418,6 +504,7 @@ def veredas():
         LEFT JOIN veredas v
         ON p.idveredas = v.idveredas
         WHERE p.idUsuarios = %s
+        AND p.eliminado = 0
         """, (session["id_usuario"],)
     )
 
@@ -429,11 +516,10 @@ def veredas():
 
 #editar veredas
 @app.route("/editar_veredas/<int:id>", methods=["GET", "POST"])
+@login_requerido
 def editar_veredas(id):
 
-    if "id_usuario" not in session:
-        return redirect(url_for("formulario_login"))
-
+    
     conexion = conectar()
     cursor = conexion.cursor(dictionary=True)
 
@@ -475,11 +561,10 @@ def editar_veredas(id):
 
 #seccion familias
 @app.route("/familias")
+@login_requerido
 def familias():
 
-    if "id_usuario" not in session:
-        return redirect(url_for("formulario_login"))
-
+    
     conexion = conectar()
     cursor = conexion.cursor(dictionary=True)
 
@@ -494,6 +579,7 @@ def familias():
         LEFT JOIN familias f
         ON p.idfamilias = f.idfamilias
         WHERE p.idUsuarios = %s
+        AND p.eliminado = 0
         """, (session["id_usuario"],)
     )
 
@@ -505,11 +591,9 @@ def familias():
 
 #editar familias
 @app.route("/editar_familias/<int:id>", methods=["GET", "POST"])
+@login_requerido
 def editar_familias(id):
-
-    if "id_usuario" not in session:
-        return redirect(url_for("formulario_login"))
-
+    
     conexion = conectar()
     cursor = conexion.cursor(dictionary=True)
 
@@ -587,3 +671,63 @@ def editar_familias(id):
         "editar_familias.html",
         persona=persona
     )
+
+#recuperar contraseñe
+@app.route("/recuperar_password", methods=["GET", "POST"])
+def recuperar_password():
+
+    if request.method == "POST":
+
+        correo = request.form["correoElectronico"]
+        nueva_password = request.form["password"]
+
+        conexion = conectar()
+        cursor = conexion.cursor(dictionary=True)
+
+        cursor.execute(
+            "SELECT * FROM usuarios WHERE correoElectronico = %s",
+            (correo,)
+        )
+
+        usuario = cursor.fetchone()
+
+        if usuario:
+
+            password_hash = bcrypt.hashpw(
+                nueva_password.encode("utf-8"),
+                bcrypt.gensalt()
+            ).decode("utf-8")
+
+            cursor.execute(
+                """
+                UPDATE usuarios
+                SET password = %s
+                WHERE correoElectronico = %s
+                """,
+                (password_hash, correo)
+            )
+
+            conexion.commit()
+
+            flash("Contraseña actualizada correctamente", "success")
+
+            cursor.close()
+            conexion.close()
+
+            return redirect(url_for("formulario_login"))
+
+        flash("Correo no registrado", "danger")
+
+        cursor.close()
+        conexion.close()
+
+    return render_template("recuperar_password.html")
+
+@app.route("/cerrar_sesion")
+def cerrar_sesion():
+
+    session.clear()
+
+    flash("Sesión cerrada correctamente", "success")
+
+    return redirect(url_for("formulario_login"))

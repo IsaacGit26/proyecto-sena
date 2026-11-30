@@ -1,84 +1,191 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar datos</title>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Baskervville:ital,wght@0,400..700;1,400..700&family=Inknut+Antiqua:wght@300;400;500;600;700;800;900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style2.css') }}">
+    <title>Editar Datos</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style2.css') }}">
 </head>
 
 <body>
-    </div>
-    <section>
-        <form action="" method="post">
+
+<section class="contenedor-formulario">
+
+<form action="" method="post">
+
+    <h1>Editar Datos Personales</h1>
+
+    <div class="form-grid">
+
+        <div>
             <label>Nombre</label>
-            <br>
-            <input type="text" name="nombre" value="{{ persona.nombre}}" required>
-            <br>
-            <label>Tipo de documento</label>
-            <br>
+            <input type="text"
+                   name="nombre"
+                   value="{{ persona.nombre }}"
+                   required>
+        </div>
+
+        <div>
+            <label>Tipo de Documento</label>
+
             <select name="tipoDocumento" required>
-                <option value="RC" {% if persona.tipoDocumento=='RC' %} selected{% endif %}>RC</option>
-                <option value="TI" {% if persona.tipoDocumento=='TI' %} selected{% endif %}>TI</option>
-                <option value="CD" {% if persona.tipoDocumento=='CD' %} selected{% endif %}>CD</option>
+
+                <option value="RC"
+                    {% if persona.tipoDocumento=='RC' %}selected{% endif %}>
+                    Registro Civil
+                </option>
+
+                <option value="TI"
+                    {% if persona.tipoDocumento=='TI' %}selected{% endif %}>
+                    Tarjeta de Identidad
+                </option>
+
+                <option value="CD"
+                    {% if persona.tipoDocumento=='CD' %}selected{% endif %}>
+                    Cédula
+                </option>
+
             </select>
-            <br>
-            <label>Numero de documento</label>
-            <br>
-            <input type="number" name="documento" value="{{ persona.documento}}" required>
-            <br>
-            <label>Genero</label>
-            <br>
+
+        </div>
+
+        <div>
+            <label>Número de Documento</label>
+            <input type="number"
+                   name="documento"
+                   min="1"
+                   value="{{ persona.documento }}"
+                   required>
+        </div>
+
+        <div>
+            <label>Género</label>
+
             <select name="genero">
-                <option value="masculino" {% if persona.genero=='masculino' %} selected{% endif %}>Masculino</option>
-                <option value="femenino" {% if persona.genero=='femenino' %} selected {% endif %}>Femenino</option>
+
+                <option value="masculino"
+                    {% if persona.genero=='masculino' %}selected{% endif %}>
+                    Masculino
+                </option>
+
+                <option value="femenino"
+                    {% if persona.genero=='femenino' %}selected{% endif %}>
+                    Femenino
+                </option>
+
             </select>
-            <br>
-            <label>Fecha de nacimiento</label>
-            <br>
-            <input type="date" name="fechaNacimiento" value="{{persona.fechaNacimiento}}">
-            <br>
+
+        </div>
+
+        <div>
+            <label>Fecha de Nacimiento</label>
+            <input type="date"
+                   name="fechaNacimiento"
+                   value="{{ persona.fechaNacimiento }}">
+        </div>
+
+        <div>
             <label>Edad</label>
-            <br>
-            <input type="number" name="edad" value="{{persona.edad}}">
-            <br>
+            <input type="number"
+                   name="edad"
+                   min="0"
+                   max="100"
+                   value="{{ persona.edad }}">
+        </div>
+
+        <div>
             <label>Teléfono</label>
-            <br>
-            <input type="number" name="telefono" value="{{persona.telefono}}">
-            <br>
+            <input type="number"
+                   name="telefono"
+                   min="0"
+                   value="{{ persona.telefono }}">
+        </div>
+
+        <div>
             <label>Dirección</label>
-            <br>
-            <input type="text" name="direccion" value="{{persona.direccion}}">
-            <br>
-            <label>Estado civil</label>
-            <br>
+            <input type="text"
+                   name="direccion"
+                   value="{{ persona.direccion }}">
+        </div>
+
+        <div>
+            <label>Estado Civil</label>
+
             <select name="estadoCivil">
-                <option value="soltero" {% if persona.estadoCivil=='soltero' %} selected{% endif %}>Soltero</option>
-                <option value="casado" {% if persona.estadoCivil=='casado' %} selected{% endif %}>Casado</option>
-                <option value="viudo" {% if persona.estadoCivil=='viudo' %} selected{% endif %}>Viudo</option>
-                <option value="divorciado" {% if persona.estadoCivil=='divorciado' %} selected{% endif %}>Divorciado</option>
+
+                <option value="soltero"
+                    {% if persona.estadoCivil=='soltero' %}selected{% endif %}>
+                    Soltero
+                </option>
+
+                <option value="casado"
+                    {% if persona.estadoCivil=='casado' %}selected{% endif %}>
+                    Casado
+                </option>
+
+                <option value="viudo"
+                    {% if persona.estadoCivil=='viudo' %}selected{% endif %}>
+                    Viudo
+                </option>
+
+                <option value="divorciado"
+                    {% if persona.estadoCivil=='divorciado' %}selected{% endif %}>
+                    Divorciado
+                </option>
+
             </select>
-            <br>
+
+        </div>
+
+        <div>
             <label>Bautizado</label>
-            <br>
+
             <select name="bautizado">
-                <option value="si" {% if persona.bautizado=='si' %} selected{% endif %}>Sí</option>
-                <option value="no" {% if persona.bautizado=='no' %} selected{% endif %}>No</option>
+
+                <option value="si"
+                    {% if persona.bautizado=='si' %}selected{% endif %}>
+                    Sí
+                </option>
+
+                <option value="no"
+                    {% if persona.bautizado=='no' %}selected{% endif %}>
+                    No
+                </option>
+
             </select>
-            <br>
-            <label>Fecha del bautismo</label>
-            <br>
-            <input type="date" name="fechaBautismo" value="{{persona.fechaBautismo}}">
-            <br>
-            <button type="submit">Actualizar datos</button>
-            <a href="{{url_for('personal')}}">Cancelar</a>
-        </form>
-    </section>
+
+        </div>
+
+        <div>
+            <label>Fecha del Bautismo</label>
+
+            <input type="date"
+                   name="fechaBautismo"
+                   value="{{ persona.fechaBautismo }}">
+        </div>
+
+    </div>
+
+    <div class="acciones-formulario">
+
+        <a href="{{ url_for('personal') }}"
+           class="btn-volver">
+            Cancelar
+        </a>
+
+        <button type="submit">
+            Actualizar Datos
+        </button>
+
+    </div>
+
+</form>
+
+</section>
+
 </body>
 
 </html>

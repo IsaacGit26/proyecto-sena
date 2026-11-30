@@ -1,30 +1,60 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Editar Familia</title>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Baskervville:ital,wght@0,400..700;1,400..700&family=Inknut+Antiqua:wght@300;400;500;600;700;800;900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style2.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style2.css') }}">
 </head>
 
 <body>
-    <header>
-        <h2>Editar Familia</h2>
-    </header>
-    <section>
-        <br>
+
+    <section class="contenedor-formulario">
+
         <form method="POST">
-            <label for="familia">Familia:</label>
-            <input type="text" id="familia" name="familia" value="{{ persona.familia }}" required>
-            <button type="submit">Guardar</button>
-            <a href="{{url_for('personal')}}">Cancelar</a>
+
+            <h1>Editar Familia</h1>
+
+            <p class="descripcion">
+                Actualice o asigne el nombre de la familia para esta persona.
+            </p>
+
+            <div class="campo">
+
+                <label for="familia">
+                    Nombre de la Familia
+                </label>
+
+                <input
+                    type="text"
+                    id="familia"
+                    name="familia"
+                    value="{{ persona.familia }}"
+                    placeholder="Ingrese el nombre de la familia"
+                    required>
+
+            </div>
+
+            <div class="acciones-formulario">
+
+                <a href="{{ url_for('familias') }}"
+                   class="btn-volver">
+                    Cancelar
+                </a>
+
+                <button type="submit">
+                    Guardar Cambios
+                </button>
+
+            </div>
+
         </form>
+
     </section>
+
 </body>
 
 </html>

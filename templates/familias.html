@@ -1,15 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Familias</title>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Baskervville:ital,wght@0,400..700;1,400..700&family=Inknut+Antiqua:wght@300;400;500;600;700;800;900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
-        rel="stylesheet">
+
     <link rel="stylesheet" href="{{ url_for('static', filename='style1.css') }}">
+
     <style>
         .alert {
             position: fixed;
@@ -48,9 +46,11 @@
             }
         }
     </style>
+
 </head>
 
 <body>
+
     {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
     {% for categoria, mensaje in messages %}
@@ -60,49 +60,94 @@
     {% endfor %}
     {% endif %}
     {% endwith %}
+
     <header>
+
         <nav>
-            <a href="{{url_for('panel_principal')}}">Pantalla principal</a>
+            <a href="{{url_for('panel_principal')}}">Panel Principal</a>
             <a href="{{url_for('personal')}}">Personal</a>
-            <a href="{{url_for('estado_personal')}}">Estado personal</a>
+            <a href="{{url_for('estado_personal')}}">Estado Personal</a>
             <a href="{{url_for('veredas')}}">Veredas</a>
             <a href="{{url_for('familias')}}">Familias</a>
+            <a href="{{ url_for('cerrar_sesion') }}" class="btn-salir">
+                Cerrar Sesión
+            </a>
         </nav>
+
     </header>
+
     <section>
-        <h2>Familias</h2>
-        <table border="1">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Nombre</th>
-                    <th>Documento</th>
-                    <th>Familia</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for persona in personas %}
-                <tr>
-                    <td> {{persona.idPersonas}} </td>
-                    <td> {{persona.nombre}} </td>
-                    <td> {{persona.documento}}</td>
-                    <td> {{persona.familia}}</td>
-                    <td>
-                        <a href="{{url_for('editar_familias', id=persona.idPersonas )}}">Agregar familia</a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
+
+        <h2>Gestión de Familias</h2>
+
+
+        <div class="tabla-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Documento</th>
+                        <th>Familia</th>
+                        <th>Acciones</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for persona in personas %}
+
+                    <tr>
+
+                        <td>{{ persona.nombre }}</td>
+
+                        <td>{{ persona.documento }}</td>
+
+                        <td>
+
+                            {% if persona.familia %}
+                            {{ persona.familia }}
+                            {% else %}
+                            Sin asignar
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <a class="btn-editar" href="{{ url_for('editar_familias', id=persona.idPersonas) }}">
+                                Asignar Familia
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
     </section>
+
     <script>
         setTimeout(() => {
+
             const alertas = document.querySelectorAll(".alert");
+
             alertas.forEach(alerta => {
                 alerta.style.display = "none";
             });
+
         }, 3000);
     </script>
+
 </body>
 
 </html>
