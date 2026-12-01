@@ -1,15 +1,26 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash
-import bcrypt
-import mysql.connector
-import os
-from db.conexion import conectar
 from functools import wraps
-from flask import session, flash, redirect, url_for
+from dotenv import load_dotenv
+
+import bcrypt
+import os
+
+from db.conexion import conectar
 
 
+load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "15478Loba$")
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.secret_key = os.getenv("SECRET_KEY")
+
+
+
+DB_HOST = os.getenv("DB_HOST")
+DB_USER = os.getenv("DB_USER")
+DB_PASSWORD = os.getenv("DB_PASSWORD")
+DB_NAME = os.getenv("DB_NAME")
 
 def login_requerido(f):
     @wraps(f)
@@ -724,6 +735,7 @@ def recuperar_password():
     return render_template("recuperar_password.html")
 
 @app.route("/cerrar_sesion")
+@login_requerido
 def cerrar_sesion():
 
     session.clear()
@@ -734,4 +746,4 @@ def cerrar_sesion():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run()
