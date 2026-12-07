@@ -444,7 +444,7 @@ def estado_personal():
     LEFT JOIN estadopersona ep
         ON p.idestadoPersona = ep.idestadoPersona
     WHERE p.idUsuarios = %s
-    AND P.eliminado = 0
+    AND p.eliminado = 0
 """, (session["id_usuario"],))    
 
     personas = cursor.fetchall()
