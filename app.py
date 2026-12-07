@@ -145,7 +145,7 @@ def guardar_registro_personal():
     direccion = request.form["direccion"]
     estadoCivil = request.form["estadoCivil"]
     bautizado = request.form["bautizado"]
-    fechaBautismo = request.form["fechaBautismo"]
+    fechaBautismo = request.form["fechaBautismo"] or None
 
     if documento <=0: 
         flash("El documento debe ser mayor que cero", "danger")
@@ -231,7 +231,7 @@ def editar_persona(id):
         direccion = request.form["direccion"]
         estadoCivil = request.form["estadoCivil"]
         bautizado = request.form["bautizado"]
-        fechaBautismo = request.form["fechaBautismo"]
+        fechaBautismo = request.form["fechaBautismo"] or None
 
         if documento <= 0: 
                 flash("El documento debe ser mayor que cero", "danger")
@@ -441,7 +441,7 @@ def estado_personal():
         p.documento,
         ep.estado
     FROM personas p
-    LEFT JOIN estadoPersona ep
+    LEFT JOIN estadopersona ep
         ON p.idestadoPersona = ep.idestadoPersona
     WHERE p.idUsuarios = %s
     AND P.eliminado = 0
@@ -463,7 +463,7 @@ def editar_estado(id):
     cursor = conexion.cursor(dictionary=True)
 
     if request.method == "POST":
-        nuevo_estado = request.form["estadoPersona_idestadoPersona"]
+        nuevo_estado = request.form["estadopersona_idestadoPersona"]
 
         cursor.execute(
             """
@@ -484,7 +484,7 @@ def editar_estado(id):
 
     cursor.execute(
         """
-        SELECT * FROM estadoPersona
+        SELECT * FROM estadopersona
     
     """
     )
