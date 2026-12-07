@@ -109,61 +109,21 @@
 
                         <td>
                             <div class="acciones-tabla">
-                                <a class="btn-editar" href="{{ url_for('editar_persona', id=persona.idPersonas) }}">
+                                <a class="btn-editar" href="{{url_for('editar_persona', id=persona.idPersonas)}}">
                                     Editar
                                 </a>
-
                                 |
-
-                                <a class="btn-eliminar" href="#" data-bs-toggle="modal" data-bs-target="#modalEliminar"
-                                    data-id="{{ persona.idPersonas }}">
+                                <a class="btn-eliminar" href="{{url_for('eliminar_persona', id=persona.idPersonas)}}"
+                                    onclick="return confirm('¿Desea eliminar este registro?')">
                                     Eliminar
                                 </a>
                             </div>
                         </td>
 
                     </tr>
-                    <div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog modal-dialog-centered">
-                            <div class="modal-content">
 
-                                <div class="modal-body text-center py-4">
-                                    <h5 class="mb-0">
-                                        ¿Está seguro de que desea eliminar este registro?
-                                    </h5>
-                                </div>
-
-                                <div class="modal-footer justify-content-center border-0">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                        Cancelar
-                                    </button>
-
-                                    <a id="confirmarEliminar" href="#" class="btn btn-danger">
-                                        Eliminar
-                                    </a>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
                     {% endfor %}
-                    <script>
-                        document.addEventListener("DOMContentLoaded", function () {
 
-                            const modalEliminar = document.getElementById("modalEliminar");
-
-                            modalEliminar.addEventListener("show.bs.modal", function (event) {
-
-                                const boton = event.relatedTarget;
-                                const id = boton.getAttribute("data-id");
-
-                                document.getElementById("confirmarEliminar").href =
-                                    "/eliminar/" + id;
-
-                            });
-
-                        });
-                    </script>
                 </tbody>
 
             </table>
