@@ -82,6 +82,116 @@
 
     </nav>
 
+    <!-- FILTROS DEL PANEL PRINCIPAL -->
+
+<div class="card shadow-sm border-0 rounded-4 mb-4">
+
+    <div class="card-body p-4">
+
+        <h5 class="fw-bold mb-4">
+            <i class="bi bi-funnel-fill text-primary"></i>
+            Filtrar estadísticas
+        </h5>
+
+        <form method="GET"
+              action="{{ url_for('panel_principal') }}">
+
+            <div class="row g-3 align-items-end">
+
+                <!-- FILTRO POR EDAD -->
+                <div class="col-md-4">
+
+                    <label class="form-label fw-semibold">
+                        Grupo de edad
+                    </label>
+
+                    <select name="grupo_edad"
+                            class="form-select">
+
+                        <option value="">
+                            Todas las edades
+                        </option>
+
+                        <option value="niños"
+                            {% if grupo_edad_seleccionado == 'niños' %}selected{% endif %}>
+                            Niños (0-12 años)
+                        </option>
+
+                        <option value="adolescentes"
+                            {% if grupo_edad_seleccionado == 'adolescentes' %}selected{% endif %}>
+                            Adolescentes (13-17 años)
+                        </option>
+
+                        <option value="jóvenes"
+                            {% if grupo_edad_seleccionado == 'jóvenes' %}selected{% endif %}>
+                            Jóvenes (18-36 años)
+                        </option>
+
+                        <option value="adultos"
+                            {% if grupo_edad_seleccionado == 'adultos' %}selected{% endif %}>
+                            Adultos (37-59 años)
+                        </option>
+
+                        <option value="mayores"
+                            {% if grupo_edad_seleccionado == 'mayores' %}selected{% endif %}>
+                            Adultos mayores (60 años o más)
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- FILTRO POR VEREDA -->
+                <div class="col-md-4">
+
+                    <label class="form-label fw-semibold">
+                        Vereda
+                    </label>
+
+                    <select name="vereda"
+                            class="form-select">
+
+                        <option value="">
+                            Todas las veredas
+                        </option>
+
+                        {% for v in veredas %}
+
+                        <option value="{{ v.vereda }}"
+                            {% if vereda_seleccionada == v.vereda %}selected{% endif %}>
+                            {{ v.vereda }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <!-- BOTONES -->
+                <div class="col-md-4 d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn btn-primary flex-fill">
+                        <i class="bi bi-search"></i>
+                        Filtrar
+                    </button>
+
+                    <a href="{{ url_for('panel_principal') }}"
+                       class="btn btn-outline-secondary">
+                        Limpiar
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
     <!-- Encabezado -->
     <div class="container text-center mt-5">
 

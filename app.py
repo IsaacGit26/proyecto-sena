@@ -143,8 +143,8 @@ def guardar_registro_personal():
     edad = int(request.form["edad"]) or None
     telefono = int(request.form["telefono"]) or None
     direccion = request.form["direccion"] or None
-    estadoCivil = request.form["estadoCivil"]
-    bautizado = request.form["bautizado"]
+    estadoCivil = request.form["estadoCivil"] or None
+    bautizado = request.form["bautizado"] or None  
     fechaBautismo = request.form["fechaBautismo"] or None
 
     if documento <=0: 
@@ -229,8 +229,8 @@ def editar_persona(id):
         edad = int(request.form["edad"]) or None
         telefono = int(request.form["telefono"]) or None
         direccion = request.form["direccion"] or None
-        estadoCivil = request.form["estadoCivil"]
-        bautizado = request.form["bautizado"]
+        estadoCivil = request.form["estadoCivil"] or None
+        bautizado = request.form["bautizado"] or None
         fechaBautismo = request.form["fechaBautismo"] or None
 
         if documento <= 0: 
@@ -336,54 +336,111 @@ def eliminar_persona(id):
 @login_requerido
 def panel_principal():
 
-    
-    conexion = conectar()
-    cursor = conexion.cursor(dictionary=True)
-    
     id_usuario = session["id_usuario"]
 
-    cursor.execute(
-    "SELECT COUNT(*) AS total FROM personas WHERE idUsuarios = %s AND eliminado = 0",
-    (id_usuario,)
-    )
-    total_personas = cursor.fetchone()["total"]
+    # Obtener filtros seleccionados
+    grupo_edad = request.args.get("grupo_edad", "")
+    vereda = request.args.get("vereda", "").strip()
 
-    cursor.execute(
-    "SELECT COUNT(*) AS total FROM personas WHERE genero='femenino' AND idUsuarios = %s AND eliminado = 0",
-    (id_usuario,)
-    )
-    total_femenino = cursor.fetchone()["total"]
+    # Clasificación por edades
+    grupos = {
+        "niños": (0, 12),
+        "adolescentes": (13, 17),
+        "jóvenes": (18, 36),
+        "adultos": (37, 59),
+        "mayores": (60, None)
+    }
 
-    cursor.execute(
-    "SELECT COUNT(*) AS total FROM personas WHERE genero='masculino' AND idUsuarios = %s AND eliminado = 0",
-    (id_usuario,)
-    )
-    total_masculino = cursor.fetchone()["total"]
+    # Condiciones iniciales
+    condiciones = [
+        "idUsuarios = %s",
+        "eliminado = 0"
+    ]
 
-    cursor.execute(
-    "SELECT COUNT(*) AS total FROM personas WHERE bautizado='si' AND idUsuarios = %s AND eliminado = 0",
-    (id_usuario,)
-    )
-    total_bautizados = cursor.fetchone()["total"]
+    parametros = [id_usuario]
 
-    cursor.execute(
-    "SELECT COUNT(*) AS total FROM personas WHERE bautizado='no' AND idUsuarios = %s AND eliminado = 0",
-    (id_usuario,)
-    )
-    total_no_bautizados = cursor.fetchone()["total"]
-        
-    cursor.close()
-    conexion.close()
+    # Filtro por edad
+    if grupo_edad in grupos:
+
+        edad_min, edad_max = grupos[grupo_edad]
+
+        condiciones.append("edad >= %s")
+        parametros.append(edad_min)
+
+        if edad_max is not None:
+            condiciones.append("edad <= %s")
+            parametros.append(edad_max)
+
+    # Filtro por vereda
+    if vereda:
+        condiciones.append("vereda = %s")
+        parametros.append(vereda)
+
+    where_sql = " AND ".join(condiciones)
+
+    conexion = conectar()
+    cursor = conexion.cursor(dictionary=True)
+
+    try:
+        # Obtener veredas disponibles del usuario
+        cursor.execute("""
+            SELECT DISTINCT vereda
+            FROM personas
+            WHERE idUsuarios = %s
+              AND eliminado = 0
+              AND vereda IS NOT NULL
+              AND vereda <> ''
+            ORDER BY vereda
+        """, (id_usuario,))
+
+        veredas = cursor.fetchall()
+
+        # Consultar estadísticas filtradas
+        sql = f"""
+            SELECT
+                COUNT(*) AS total_personas,
+
+                COALESCE(
+                    SUM(genero = 'femenino'), 0
+                ) AS total_femenino,
+
+                COALESCE(
+                    SUM(genero = 'masculino'), 0
+                ) AS total_masculino,
+
+                COALESCE(
+                    SUM(bautizado = 'si'), 0
+                ) AS total_bautizados,
+
+                COALESCE(
+                    SUM(bautizado = 'no'), 0
+                ) AS total_no_bautizados
+
+            FROM personas
+            WHERE {where_sql}
+        """
+
+        cursor.execute(sql, tuple(parametros))
+        estadisticas = cursor.fetchone()
+
+    finally:
+        cursor.close()
+        conexion.close()
 
     return render_template(
         "home.html",
-        total_personas=total_personas,
-        total_femenino=total_femenino,
-        total_masculino=total_masculino,
-        total_bautizados=total_bautizados,
-        total_no_bautizados=total_no_bautizados,
+
+        total_personas=estadisticas["total_personas"],
+        total_femenino=estadisticas["total_femenino"],
+        total_masculino=estadisticas["total_masculino"],
+        total_bautizados=estadisticas["total_bautizados"],
+        total_no_bautizados=estadisticas["total_no_bautizados"],
+
+        grupo_edad_seleccionado=grupo_edad,
+        vereda_seleccionada=vereda,
+        veredas=veredas
     )
-    
+
 
 #seccion personal
 @app.route("/personal")
