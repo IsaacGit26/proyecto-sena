@@ -384,13 +384,13 @@ def panel_principal():
     try:
         # Obtener veredas disponibles del usuario
         cursor.execute("""
-            SELECT DISTINCT vereda
+            SELECT DISTINCT veredas
             FROM personas
             WHERE idUsuarios = %s
               AND eliminado = 0
-              AND vereda IS NOT NULL
-              AND vereda <> ''
-            ORDER BY vereda
+              AND veredas IS NOT NULL
+              AND veredas <> ''
+            ORDER BY veredas
         """, (id_usuario,))
 
         veredas = cursor.fetchall()
