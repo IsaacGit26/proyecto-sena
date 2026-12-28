@@ -373,7 +373,7 @@ def panel_principal():
 
     # Filtro por vereda
     if vereda:
-        condiciones.append("vereda = %s")
+        condiciones.append("p.idveredas = %s")
         parametros.append(vereda)
 
     where_sql = " AND ".join(condiciones)
@@ -384,13 +384,16 @@ def panel_principal():
     try:
         # Obtener veredas disponibles del usuario
         cursor.execute("""
-            SELECT DISTINCT veredas
-            FROM personas
+            SELECT DISTINCT
+                v.idVeredas,
+                v.veredas
+            FROM personas AS p
+            INNER JOIN veredas AS v ON p.idveredas = v.idVeredas
             WHERE idUsuarios = %s
-              AND eliminado = 0
-              AND veredas IS NOT NULL
-              AND veredas <> ''
-            ORDER BY veredas
+              AND p.eliminado = 0
+              AND v.veredas IS NOT NULL
+              AND v.veredas <> ''
+            ORDER BY v.veredas
         """, (id_usuario,))
 
         veredas = cursor.fetchall()
