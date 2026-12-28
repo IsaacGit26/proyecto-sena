@@ -404,22 +404,22 @@ def panel_principal():
                 COUNT(*) AS total_personas,
 
                 COALESCE(
-                    SUM(genero = 'femenino'), 0
+                    SUM(p.genero = 'femenino'), 0
                 ) AS total_femenino,
 
                 COALESCE(
-                    SUM(genero = 'masculino'), 0
+                    SUM(p.genero = 'masculino'), 0
                 ) AS total_masculino,
 
                 COALESCE(
-                    SUM(bautizado = 'si'), 0
+                    SUM(p.bautizado = 'si'), 0
                 ) AS total_bautizados,
 
                 COALESCE(
-                    SUM(bautizado = 'no'), 0
+                    SUM(p.bautizado = 'no'), 0
                 ) AS total_no_bautizados
 
-            FROM personas
+            FROM personas AS p
             WHERE {where_sql}
         """
 
